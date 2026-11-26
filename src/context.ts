@@ -42,6 +42,7 @@ import {
   exitWithError,
   parseIntOption,
 } from './utils.js';
+import { getCliVersion } from './version.js';
 
 /**
  * Global CLI options passed from commander
@@ -104,6 +105,8 @@ export interface CoreExecOptions {
   /** `--allow-steps`: run pipeline stage steps (host shell) for this invocation. Absent leaves core's
    *  own resolution (`ULUOPS_ALLOW_STAGE_STEPS`, default off). */
   allowSteps?: boolean;
+  /** `--kind`: what the target is, declared as each review agent's run artifact (0.48.0, checklist P3-6). */
+  kind?: string;
 }
 
 /**
@@ -436,6 +439,8 @@ export function createCoreContext(
     localDefinitions: options.localDefinitions,
     trackingEnabled: options.tracking,
     defaultProject: options.project,
+    // D56, D66: this layer's stamp; core and ops-sdk append theirs after it.
+    writer: `cli@${getCliVersion()}`,
     submissionUrl: process.env.ULUOPS_SUBMISSION_URL ?? opsConfig.baseUrl,
     ...(resolvedOrg.org !== undefined ? { orgSlug: resolvedOrg.org } : {}),
     debug: options.debug,

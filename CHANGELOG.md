@@ -6,7 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.48.0] - 2026-11-26
+
+### Added
+- **`ulu artifact describe <path> --kind <kind>`** (effectiveness-analytics spec v0.4.3 §4.2, D57; checklist P3-8). Prints the run-artifact object for a file or directory, from `@uluops/sdk-core/artifacts`: the canonical `repo`, the repo-relative `path` (`.` for a repository root, D65), the `hash` now, and `revisionOf` from the versioned-filename convention (`--revision-of` names it, `--no-revision` drops it). It is what prompt-driven writers paste into `save_run`: sdk-core has no `bin`, and a model must not compute a hash. Local only, no API key. Verified live: a pasted object read back from the tracker field-equal, with the same hash.
+- **`ulu exec --kind <kind>`** (checklist P3-6). Passes `artifactKind` to core, so each review agent declares the target as its artifact, hashed when it starts. A kind the tracker would refuse is rejected while the flags are parsed, before credentials or the project are resolved.
+- `ulu artifact describe` warns on stderr when the target cannot be hashed (usually a typo) and still exits 0, and its help explains `local:` repos outside git. *(Pre-publish dx-validator run, tracker `-uluops-cli` run #29.)*
+- **Writer stamp** (D56, D66; checklist P3-9). `ulu runs save` and `ulu runs validate` append `cli@<version>` to the file's `writer`; `ulu exec` sets it on core, so a tracked execution reads `cli@0.48.0 core@0.60.0 ops-sdk@7.4.0`.
+
 ### Changed
+- **`ulu runs save` sends run artifacts, instance fields and finding references** (`artifacts`, `agents[].stageRole` and the rest, `recommendations[].agentRef` / `.artifact`, `writer`, `purpose`), and `ulu runs details` shows what the tracker stored, through ops-sdk 7.4.0, which dropped every one of them until now.
+- **`@uluops/core` 0.59.0 → 0.60.0, `@uluops/ops-sdk` 7.3.1 → 7.4.0, `@uluops/sdk-core` 0.20.0 → 0.21.0, `@uluops/registry-sdk` 0.64.2 → 0.64.3** (exact pins, together: one copy of each in the tree, because sdk-core's error guards are `instanceof` checks).
 
 - **Help text for `runs`, `runs details`, `runs save`, `issues`, `analytics` and `exec --no-tracking` uses the product's nouns (runs, findings, issues, decisions) instead of "validation".** UluOps is no longer described as a validation product, and the CLI's own `--help` still was; `recommendations` is a legacy wire key, not the noun. Printed help only: no flag, command or exit code changes, and `runs validate` / `def validate` (schema dry-runs) keep their names. `--no-tracking` now reads "Do not save the run to the tracker", in `exec --help`, the inherited-options block every `exec` subcommand prints, and the README option table; two README example comments say "run" instead of "validation run". A test walks every command and option description and fails on the word "validation". Source: agent-read surface census 2026-11-20 (`uluops-specifications/brand/marketing/agent-read-surface-census-2026-11-20.md`, E1-E6).
 

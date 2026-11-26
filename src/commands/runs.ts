@@ -1,5 +1,6 @@
 import {
   AnalysisEchoMismatchError,
+  appendWriterStamp,
   type RunUpdatePreview,
   type SaveRunInput,
   type UpdateRunByNumberInput,
@@ -28,6 +29,7 @@ import {
   toCamelCase,
   withSpinner,
 } from '../utils.js';
+import { getCliVersion } from '../version.js';
 
 /**
  * Exit code for "the analysis update was applied but could not be confirmed; do not retry".
@@ -337,6 +339,11 @@ Examples:
         // Apply overrides
         if (options.project) input.project = options.project;
         if (options.workflow) input.workflowType = options.workflow;
+        // D56, D66: this layer's stamp, after any the file carries; ops-sdk appends its own last.
+        input.writer = appendWriterStamp(
+          input.writer,
+          `cli@${getCliVersion()}`,
+        );
 
         // Validate required fields
         if (!input.project) {
@@ -462,6 +469,11 @@ Examples:
         // Apply overrides
         if (options.project) input.project = options.project;
         if (options.workflow) input.workflowType = options.workflow;
+        // D56, D66: this layer's stamp, after any the file carries; ops-sdk appends its own last.
+        input.writer = appendWriterStamp(
+          input.writer,
+          `cli@${getCliVersion()}`,
+        );
 
         // Validate required fields (same guards as save path)
         if (!input.project) {

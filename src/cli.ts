@@ -3,6 +3,7 @@
 import { loadEnvFiles } from '@uluops/ops-sdk';
 import { Command } from 'commander';
 import { registerAnalyticsCommands } from './commands/analytics.js';
+import { registerArtifactCommands } from './commands/artifact.js';
 // Ops commands
 import { registerAuthCommands } from './commands/auth.js';
 // Infrastructure commands
@@ -159,6 +160,7 @@ registerLanguageCommands(program);
 
 // Core SDK commands
 registerExecCommands(program);
+registerArtifactCommands(program);
 
 // Infrastructure commands
 registerCompletionCommands(program);

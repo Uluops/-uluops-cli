@@ -264,6 +264,25 @@ describe('exec run', () => {
 
 // ── exec agent ───────────────────────────────────────────────────────────
 
+describe('exec --kind (run artifacts, P3-6)', () => {
+  it('passes artifactKind with the target', async () => {
+    mockClient.runAgent.mockResolvedValue(createAgentResult());
+    await parse('exec', '--kind', 'code', 'agent', '-t', './src', 'code-validator');
+    expect(mockClient.runAgent).toHaveBeenCalledWith('code-validator', { target: './src', prompt: undefined, artifactKind: 'code' }, undefined);
+  });
+
+  it('rejects a bad --kind while parsing flags, before credentials are resolved', async () => {
+    mockedCreateCoreContext.mockClear();
+    await expect(parse('exec', '--kind', 'bogus', 'agent', '-t', './src', 'code-validator')).rejects.toThrow();
+    expect(mockedCreateCoreContext).not.toHaveBeenCalled();
+  });
+
+  it('refuses a kind the tracker would refuse, before anything runs', async () => {
+    await expect(parse('exec', '--kind', 'unknown', 'agent', '-t', './src', 'code-validator')).rejects.toThrow(/'--kind <kind>' argument 'unknown' is invalid\. must be one of spec, plan/);
+    expect(mockClient.runAgent).not.toHaveBeenCalled();
+  });
+});
+
 describe('exec agent', () => {
   it('executes an agent and displays formatted result', async () => {
     mockClient.runAgent.mockResolvedValue(createAgentResult());

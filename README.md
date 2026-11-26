@@ -926,7 +926,22 @@ OpenRouter is used only when `OPENROUTER_API_KEY` is set and you pick an `openro
 
 **Shell access.** Agents that declare `Bash` get a shell only when you set `ULUOPS_ALLOWED_TOOLS=bash` (a `./.env` or `~/.uluops/.env` line counts), and then every such agent runs commands through `sh -c` from the target directory, not confined to it and not sandboxed but without your API keys or tokens, on Anthropic, OpenAI and OpenRouter models (on others it runs without a shell and core warns).
 
+**What a run reviewed (`--kind`, 0.48.0).** `ulu exec --kind <kind> agent … -t <dir>` records the target with the run: each review agent declares it as its artifact, hashed when that agent starts, so the tracker knows which revision each verdict was about. `<kind>` is one of `spec`, `plan`, `code`, `test`, `docs`, `design`, `definition`, `data`, `config`, `analysis`; a repository root is recorded as `path: "."`. Without `--kind` nothing is declared. Every tracked run carries a `writer` stamp that ends `cli@<version> core@<version> ops-sdk@<version>`.
+
 **Pipeline steps (`--allow-steps`).** A pipeline's `steps:` are shell commands from its definition that run only with `--allow-steps` (on `exec pipeline` and `exec run`; `ULUOPS_ALLOW_STAGE_STEPS=true` turns them on for every run), and there is no command allowlist, so the flag trusts the pipeline's author, registry-resolved pipelines included, with your shell: pin what you run in CI with `--hash`.
+
+### Artifact
+
+Describe what a run reviewed, for the tracker. Local: no request, no API key.
+
+```bash
+ulu artifact describe specs/drafts/x-spec-v0_4_3.md --kind spec   # predecessor from the -vMAJ_MIN_PATCH convention
+ulu artifact describe . --kind code                               # the repository root: path "."
+ulu artifact describe src/auth --kind code --role context         # read, not judged
+ulu artifact describe notes.md --kind docs --revision-of notes-old.md
+```
+
+It prints one artifact object (canonical `repo`, repo-relative `path`, `hash` now, `revisionOf`) built by `@uluops/sdk-core/artifacts`. A path that does not exist or cannot be read still prints an object, with `"hash": null` and a `hashError`, plus a warning on stderr (exit 0: the tracker accepts it). Outside git there is no repository root, so `repo` is `local:<sha256 of the parent directory>` and `path` is the target's own name, `.` included; a `local:` repo never counts toward the public analytics. Paste it verbatim into `save_run` or a `ulu runs save` file: never write `repo`, `path` or `hash` by hand, and never compute a hash. **Run it before the agent starts**: the hash is the revision at spawn, and an object described after the review describes a different revision. `ulu runs save` appends `cli@<version>` to the file's `writer`.
 
 ### Executions
 

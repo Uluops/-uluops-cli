@@ -6,7 +6,8 @@ import type {
   DefinitionType,
   ExecutionOptions,
 } from '@uluops/core';
-import type { Command } from 'commander';
+import { ARTIFACT_KINDS, type ArtifactKind } from '@uluops/sdk-core/artifacts';
+import { type Command, InvalidArgumentError } from 'commander';
 import {
   type CoreExecOptions,
   createCoreContext,
@@ -23,6 +24,7 @@ import {
 import { emitJson } from '../formatters/json.js';
 import { formatAnalysisRejections } from '../formatters/rejections.js';
 import {
+  exitWithError,
   parseFloatOption,
   parseIntOption,
   promptInput,
@@ -48,6 +50,40 @@ function rejectionsToStderr(result: {
 
 type ExecOptions = GlobalOptions &
   CoreExecOptions & { safetyWarnings?: boolean };
+
+/**
+ * The run-artifact fields of an execution input (0.48.0, checklist P3-6): `artifactKind` from
+ * `--kind`, refused here when the tracker would refuse it, because a kind it refuses is a 400 on
+ * the whole save. Core checks too; failing at the flag tells the user before anything runs.
+ *
+ * @internal Exported for unit testing only.
+ */
+export function artifactInputFields(options: { kind?: string }): {
+  artifactKind?: ArtifactKind;
+} {
+  if (options.kind === undefined) return {};
+  if (!(ARTIFACT_KINDS as readonly string[]).includes(options.kind)) {
+    exitWithError(
+      `--kind must be one of ${ARTIFACT_KINDS.join(', ')} (got '${options.kind}')`,
+    );
+  }
+  return { artifactKind: options.kind as ArtifactKind };
+}
+
+/**
+ * `--kind`'s parser: refuses a bad kind while the flags are read, before credentials or the project
+ * are resolved, so the user learns of it first (dx-validator, 0.48.0 pre-publish).
+ *
+ * @internal Exported for unit testing only.
+ */
+export function parseKindOption(value: string): string {
+  if (!(ARTIFACT_KINDS as readonly string[]).includes(value)) {
+    throw new InvalidArgumentError(
+      `must be one of ${ARTIFACT_KINDS.join(', ')} (got '${value}')`,
+    );
+  }
+  return value;
+}
 
 /**
  * Get merged options from the exec parent command and the subcommand
@@ -82,6 +118,7 @@ function getMergedOptions(cmd: Command): ExecOptions {
         : undefined,
     allowSteps:
       typeof merged.allowSteps === 'boolean' ? merged.allowSteps : undefined,
+    kind: typeof merged.kind === 'string' ? merged.kind : undefined,
     safetyWarnings:
       typeof merged.safetyWarnings === 'boolean'
         ? merged.safetyWarnings
@@ -655,6 +692,11 @@ export function registerExecCommands(program: Command): void {
     .option('--project <name>', 'Project name for result tracking')
     .option('--no-tracking', 'Do not save the run to the tracker')
     .option(
+      '--kind <kind>',
+      `What the target is, recorded with the run (${ARTIFACT_KINDS.join(', ')}). Each review agent declares the target as its artifact, hashed when it starts`,
+      parseKindOption,
+    )
+    .option(
       '--no-safety-warnings',
       'Suppress risk warnings and runtime advisories',
     )
@@ -744,7 +786,11 @@ Examples:
               failure: `Execution failed`,
             },
             () =>
-              ctx.client.run(name, { target, prompt }, toPinOptions(cmdOpts)),
+              ctx.client.run(
+                name,
+                { target, prompt, ...artifactInputFields(options) },
+                toPinOptions(cmdOpts),
+              ),
           );
 
           if (ctx.json) {
@@ -1015,7 +1061,11 @@ Examples:
               () =>
                 ctx.client.runAgent(
                   agentName,
-                  { target, prompt: effectivePrompt },
+                  {
+                    target,
+                    prompt: effectivePrompt,
+                    ...artifactInputFields(options),
+                  },
                   effectiveExecOpts,
                 ),
             ).finally(() => {
@@ -1057,7 +1107,11 @@ Examples:
         const tasks = agentNames.map(
           (name) => () =>
             ctx.client
-              .runAgent(name, { target, prompt }, execOpts)
+              .runAgent(
+                name,
+                { target, prompt, ...artifactInputFields(options) },
+                execOpts,
+              )
               .then((result) => {
                 if (!ctx.json) {
                   const marker = passMarker(result);
@@ -1196,7 +1250,12 @@ Examples:
               success: `Command execution complete`,
               failure: `Command execution failed`,
             },
-            () => ctx.client.runCommand(name, { target, prompt }, overrides),
+            () =>
+              ctx.client.runCommand(
+                name,
+                { target, prompt, ...artifactInputFields(options) },
+                overrides,
+              ),
           );
 
           if (ctx.json) {
@@ -1261,7 +1320,7 @@ Examples:
             () =>
               ctx.client.runWorkflow(
                 name,
-                { target, prompt },
+                { target, prompt, ...artifactInputFields(options) },
                 toPinOptions(cmdOpts),
               ),
           );
@@ -1336,7 +1395,7 @@ Examples:
             () =>
               ctx.client.runPipeline(
                 name,
-                { target, prompt },
+                { target, prompt, ...artifactInputFields(options) },
                 toPinOptions(cmdOpts),
               ),
           );

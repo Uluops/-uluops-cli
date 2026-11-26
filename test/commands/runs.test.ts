@@ -170,6 +170,17 @@ describe('runs diff', () => {
 });
 
 describe('runs save', () => {
+  it('appends cli@<version> to the writer the file carries (D56, D66), and stamps a file with none', async () => {
+    mockClient.runs.save.mockResolvedValue({ run: createRun({ runNumber: 8 }), correlation: { newIssues: 0, recurringIssues: 0, regressions: 0 }, deduplicated: false });
+    const output = captureOutput();
+    vi.mocked(readFileSync).mockReturnValueOnce(JSON.stringify({ project: 'p', workflowType: 'ship', writer: 'skill@1.0.0', agents: [{ name: 'a', decision: 'PASS' }] }));
+    await parse('runs', 'save', '--file', '/tmp/run.json');
+    expect((mockClient.runs.save.mock.calls[0]![0] as { writer: string }).writer).toMatch(/^skill@1\.0\.0 cli@\S+$/);
+    await parse('runs', 'save', '--file', '/tmp/run.json');
+    expect((mockClient.runs.save.mock.calls[1]![0] as { writer: string }).writer).toMatch(/^cli@\S+$/);
+    output.restore();
+  });
+
   it('should save run from file', async () => {
     mockClient.runs.save.mockResolvedValue({
       run: createRun({ runNumber: 7 }),
