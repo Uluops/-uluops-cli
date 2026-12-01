@@ -1,7 +1,7 @@
 {
   "name": "@uluops/cli",
-  "version": "0.48.0",
-  "description": "Unified CLI for UluOps \u2014 runs, findings, issues and the definition registry from a single command",
+  "version": "0.48.1",
+  "description": "Unified CLI for UluOps — runs, findings, issues and the definition registry from a single command",
   "type": "module",
   "bin": {
     "ulu": "dist/cli.js"
@@ -43,10 +43,10 @@
   "license": "MIT",
   "dependencies": {
     "@openrouter/ai-sdk-provider": "2.10.0",
-    "@uluops/core": "0.60.0",
-    "@uluops/ops-sdk": "7.4.0",
-    "@uluops/registry-sdk": "0.64.3",
-    "@uluops/sdk-core": "0.21.0",
+    "@uluops/core": "0.60.2",
+    "@uluops/ops-sdk": "7.4.2",
+    "@uluops/registry-sdk": "0.64.5",
+    "@uluops/sdk-core": "0.23.0",
     "@uluops/taxonomy": "^1.0.3",
     "commander": "13.1.0",
     "ora": "8.1.1",

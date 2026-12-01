@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.48.1] - 2026-11-30
+
+### Changed
+- **`@uluops/core` 0.60.0 → 0.60.2, `@uluops/sdk-core` 0.21.0 → 0.23.0, `@uluops/ops-sdk` 7.4.0 → 7.4.2 and `@uluops/registry-sdk` 0.64.3 → 0.64.5** (exact pins, together; one sdk-core in the tree).
+  - **What the CLI gains:** sdk-core 0.21.1's fix. `ulu artifact describe` and `ulu exec --kind` no longer refuse a target reached through a symlink: on macOS that is everything under `/tmp` and `/var`, and anywhere it is a symlinked checkout. On 0.48.0 that failed with `target '…' is not inside its repository root`. This closes tracker `13cd12d7` for the CLI.
+  - **Unchanged:** the 0.22.0 and 0.23.0 changes are to `describeRegistryArtifact` (an `org` and a `previousVersion` option for registry definitions), which the CLI does not call. `ulu artifact describe` output for a file or directory is unchanged, byte for byte.
+  - **Writer stamp:** it reads `cli@0.48.1 core@0.60.2 ops-sdk@7.4.2`, so a save's default idempotency key changes across this upgrade, as for any version change.
+
 ## [0.48.0] - 2026-11-26
 
 ### Added
