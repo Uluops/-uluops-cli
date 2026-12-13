@@ -686,6 +686,27 @@ describe('handleOpsError', () => {
     plain.restore();
   });
 
+  it('a refusal made before sending says nothing was sent, not "check the arguments" (sdk-core 0.24.0)', () => {
+    // ops-sdk is mocked in this file, so build the shape sdk-core's ClientRefusedError has: an
+    // SdkApiError with status 400, code CLIENT_REFUSED and name ClientRefusedError.
+    const e = new OpsApiError(400, 'Invalid API key format. Expected prefix: ulr_', 'CLIENT_REFUSED');
+    e.name = 'ClientRefusedError';
+    const refused = captureOutput();
+    expect(() => handleOpsError(e, { json: false, debug: false })).toThrow('process.exit(1)');
+    expect(refused.stderr()).toContain('Nothing was sent');
+    expect(refused.stderr()).not.toContain('Check the command arguments');
+    refused.restore();
+
+    // A SERVER 400 that happens to carry the code (name stays the API class) keeps the 400 hint.
+    const server = captureOutput();
+    expect(() =>
+      handleOpsError(new OpsApiError(400, 'Bad request', 'CLIENT_REFUSED'), { json: false, debug: false }),
+    ).toThrow('process.exit(1)');
+    expect(server.stderr()).not.toContain('Nothing was sent');
+    expect(server.stderr()).toContain('Check the command arguments');
+    server.restore();
+  });
+
   it('should show auth hint for 401', () => {
     const output = captureOutput();
     const error = new OpsApiError(401, 'Unauthorized', 'UNAUTHORIZED');

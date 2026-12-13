@@ -641,6 +641,15 @@ function printApiErrorDetails(
       console.error(
         `\nHint: ${hints.notFound ?? 'The resource was not found. Check the name or ID.'}`,
       );
+    } else if ((error as { name?: unknown }).name === 'ClientRefusedError') {
+      // sdk-core 0.24.0: the SDK refused before sending, mostly a path argument ("." / "..") or a
+      // registry argument check. Its statusCode is 400, so without this branch it fell to the
+      // server-400 hint below. (A malformed key is usually refused earlier, when the client is built,
+      // and reported by exitWithError; one that reaches here gets the ULUOPS_API_KEY pointer.)
+      // Matched by name, never by code: a server response may carry its own CLIENT_REFUSED code.
+      console.error(
+        '\nHint: Nothing was sent. Fix the value the message names: a command argument (run the command with --help), or a setting such as ULUOPS_API_KEY.',
+      );
     } else if (
       typeof (error.details as Record<string, unknown> | undefined)?.reason ===
         'string' &&

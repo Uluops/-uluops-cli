@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.49.0] - 2026-12-13
+
+### Changed
+- **`@uluops/core` 0.60.2 → 0.61.0, `@uluops/sdk-core` 0.23.0 → 0.24.0, `@uluops/ops-sdk` 7.4.2 → 8.0.0 and `@uluops/registry-sdk` 0.64.5 → 0.66.0** (exact pins, together; one sdk-core in the tree).
+  - **ops-sdk argument refusals** (its `InputValidationError`: run payloads, ids, org slugs) are an `OpsApiError` in 8.0.0, so they are printed as API errors: text output gains the "Nothing was sent" hint below, and `--json` prints the structured error, pretty-printed (`name: "ClientRefusedError"`, `message`, `statusCode: 400`, `code: "CLIENT_REFUSED"`, and the Zod issues on `errors`) where it printed one line, `{"error":"InputValidationError: <message>"}`. Both go to stderr. Exit code stays 1.
+  - **Refusals before sending:** an id or name of `.` or `..`, registry argument checks, a malformed `ULUOPS_API_KEY` or timeout are refused by the SDK before any request, as `ClientRefusedError` (status 400, code `CLIENT_REFUSED`). An id of `..` used to reach a different endpoint one path segment up.
+  - **Hint:** such a refusal now prints "Nothing was sent. Fix the value the message names: a command argument (run the command with --help), or a setting such as ULUOPS_API_KEY." It used to get the server-400 hint ("Check the command arguments"), which presented a refusal as the server's answer. Most refusals reaching it are path or argument checks; a malformed key is usually reported earlier, when the client is built. Matched by error name, not code, so a server 400 that carries the code keeps the 400 hint.
+  - **`--timeout` above 2147483647** is now refused (sdk-core's message, which names the value but not the flag); before, every request timed out at once.
+  - **Writer stamp:** it reads `cli@0.49.0 core@0.61.0 ops-sdk@8.0.0`, so a save's default idempotency key changes across this upgrade, as for any version change.
+
 ## [0.48.1] - 2026-11-30
 
 ### Changed
