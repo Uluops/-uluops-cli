@@ -16,6 +16,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   - **`--timeout` above 2147483647** is now refused (sdk-core's message, which names the value but not the flag); before, every request timed out at once.
   - **Writer stamp:** it reads `cli@0.49.0 core@0.61.0 ops-sdk@8.0.0`, so a save's default idempotency key changes across this upgrade, as for any version change.
 
+### Security
+- **`cross-spawn` 7.0.6 → 7.1.2** (lockfile; through `glob` → `foreground-child`). GHSA-ghv9-86vm-4v8m and two sibling advisories (command and argument injection on Windows) flag 7.0.0–7.1.0; published after 0.48.1, so `npm audit --audit-level=high` in `prepublishOnly` refused the release. Same fix as core 0.61.0. Still reported, moderate and below the publish gate: `glob` / `minimatch` advisories whose fix is `glob` 15 (a major).
+
 ## [0.48.1] - 2026-11-30
 
 ### Changed
